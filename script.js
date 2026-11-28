@@ -820,58 +820,66 @@ document.addEventListener('DOMContentLoaded', () => {
     reviewSlider.addEventListener('touchend', startAutoPlay, { passive: true });
   }
 
-  const clinicHeroSlider = document.querySelector('.clinic-hero-slider');
-  const clinicHeroSlides = document.querySelector('.clinic-hero-slides');
-  const clinicHeroItems = document.querySelectorAll('.clinic-hero-slide');
-  const clinicHeroDots = document.querySelector('.clinic-hero-dots');
-  if (clinicHeroSlider && clinicHeroSlides && clinicHeroItems.length > 0) {
-    let currentClinicPhoto = 0;
-    let clinicPhotoInterval = null;
-
-    const updateClinicPhoto = () => {
-      clinicHeroSlides.style.transform = `translateX(-${currentClinicPhoto * 100}%)`;
-      if (clinicHeroDots) {
-        clinicHeroDots.querySelectorAll('.clinic-hero-dot').forEach((dot, index) => {
-          dot.classList.toggle('active', index === currentClinicPhoto);
-          dot.setAttribute('aria-selected', String(index === currentClinicPhoto));
-        });
-      }
-    };
-
-    const goToClinicPhoto = (index) => {
-      currentClinicPhoto = ((index % clinicHeroItems.length) + clinicHeroItems.length) % clinicHeroItems.length;
-      updateClinicPhoto();
-    };
-
-    const startClinicAutoPlay = () => {
-      if (clinicHeroItems.length <= 1) {
+  const setupPhotoCarousel = (sliderSelector, trackSelector, slideSelector, dotsSelector, dotClass, photoLabel, autoplayDelay) => {
+    document.querySelectorAll(sliderSelector).forEach((slider) => {
+      const track = slider.querySelector(trackSelector);
+      const slides = slider.querySelectorAll(slideSelector);
+      const dots = slider.parentElement.querySelector(dotsSelector);
+      const slideLabel = slider.parentElement.querySelector('h3')?.textContent.trim().toLowerCase() || photoLabel;
+      if (!track || !slides.length) {
         return;
       }
-      clearInterval(clinicPhotoInterval);
-      clinicPhotoInterval = setInterval(() => goToClinicPhoto(currentClinicPhoto + 1), 4000);
-    };
 
-    if (clinicHeroDots && !clinicHeroDots.children.length) {
-      clinicHeroItems.forEach((_, index) => {
-        const dot = document.createElement('button');
-        dot.type = 'button';
-        dot.className = `clinic-hero-dot${index === 0 ? ' active' : ''}`;
-        dot.setAttribute('aria-label', `Show clinic photo ${index + 1}`);
-        dot.setAttribute('role', 'tab');
-        dot.setAttribute('aria-selected', String(index === 0));
-        dot.addEventListener('click', () => {
-          goToClinicPhoto(index);
-          startClinicAutoPlay();
+      let currentSlide = 0;
+      let autoplayInterval = null;
+
+      const updateSlide = () => {
+        track.style.transform = `translateX(-${currentSlide * 100}%)`;
+        if (dots) {
+          dots.querySelectorAll(`.${dotClass}`).forEach((dot, index) => {
+            dot.classList.toggle('active', index === currentSlide);
+            dot.setAttribute('aria-selected', String(index === currentSlide));
+          });
+        }
+      };
+
+      const goToSlide = (index) => {
+        currentSlide = ((index % slides.length) + slides.length) % slides.length;
+        updateSlide();
+      };
+
+      const startAutoplay = () => {
+        if (slides.length <= 1) {
+          return;
+        }
+        clearInterval(autoplayInterval);
+        autoplayInterval = setInterval(() => goToSlide(currentSlide + 1), autoplayDelay);
+      };
+
+      if (dots && !dots.children.length) {
+        slides.forEach((_, index) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = `${dotClass}${index === 0 ? ' active' : ''}`;
+          dot.setAttribute('aria-label', `Show ${slideLabel} photo ${index + 1}`);
+          dot.setAttribute('role', 'tab');
+          dot.setAttribute('aria-selected', String(index === 0));
+          dot.addEventListener('click', () => {
+            goToSlide(index);
+            startAutoplay();
+          });
+          dots.appendChild(dot);
         });
-        clinicHeroDots.appendChild(dot);
-      });
-    }
+      }
 
-    startClinicAutoPlay();
+      startAutoplay();
+      slider.addEventListener('mouseenter', () => clearInterval(autoplayInterval));
+      slider.addEventListener('mouseleave', startAutoplay);
+    });
+  };
 
-    clinicHeroSlider.addEventListener('mouseenter', () => clearInterval(clinicPhotoInterval));
-    clinicHeroSlider.addEventListener('mouseleave', startClinicAutoPlay);
-  }
+  setupPhotoCarousel('.clinic-hero-slider', '.clinic-hero-slides', '.clinic-hero-slide', '.clinic-hero-dots', 'clinic-hero-dot', 'clinic', 4000);
+  setupPhotoCarousel('.clinic-gallery-slider', '.clinic-gallery', '.clinic-gallery-slide', '.clinic-gallery-dots', 'clinic-gallery-dot', 'gallery', 5000);
 
   const setupFaqAccordion = () => {
     const faqSections = document.querySelectorAll('.faq-section');
