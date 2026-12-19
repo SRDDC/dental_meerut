@@ -2410,10 +2410,6 @@ img {
   padding: 1rem;
 }
 
-.treatment-image-card h3 {
-  margin-top: 0;
-}
-
 .treatment-image-card figure {
   margin: 0 0 1rem;
 }
@@ -2424,22 +2420,6 @@ img {
   height: auto;
   border-radius: var(--radius-sm);
   background: var(--color-surface);
-}
-
-.treatment-image-card figcaption {
-  margin-top: 0.5rem;
-  color: var(--color-muted);
-  font-size: 0.88rem;
-}
-
-.treatment-image-description {
-  margin-bottom: 0;
-}
-
-.service-image-disclaimer {
-  margin: 1rem 0 0;
-  color: var(--color-muted);
-  font-size: 0.9rem;
 }
 
 .doctor h3,

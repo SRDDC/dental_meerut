@@ -141,9 +141,7 @@
 
   <section class="section service-image-gallery-section" id="serviceImageGallerySection" hidden>
     <div class="container">
-      <h2 id="serviceImageGalleryHeading">Clinical examples</h2>
       <div class="service-image-gallery" id="serviceImageGallery"></div>
-      <p class="service-image-disclaimer">Images are for educational purposes. Individual treatment outcomes may vary.</p>
     </div>
   </section>
 
@@ -188,19 +186,13 @@
 
     const imageExamples = window.serviceImageContent[key] || [];
     const imageGallerySection = document.getElementById('serviceImageGallerySection');
-    const imageGalleryHeading = document.getElementById('serviceImageGalleryHeading');
     const imageGallery = document.getElementById('serviceImageGallery');
-    if (imageExamples.length && imageGallerySection && imageGalleryHeading && imageGallery) {
-      imageGalleryHeading.textContent = `Clinical examples: ${selected.title}`;
+    if (imageExamples.length && imageGallerySection && imageGallery) {
       imageGallerySection.hidden = false;
 
       imageExamples.forEach((example) => {
         const card = document.createElement('article');
         card.className = 'card treatment-image-card';
-        card.dataset.imageClassification = example.classification;
-
-        const heading = document.createElement('h3');
-        heading.textContent = example.heading;
 
         const figure = document.createElement('figure');
         const image = document.createElement('img');
@@ -211,15 +203,8 @@
         image.loading = 'lazy';
         image.decoding = 'async';
 
-        const caption = document.createElement('figcaption');
-        caption.textContent = example.caption;
-
-        const description = document.createElement('p');
-        description.className = 'treatment-image-description';
-        description.textContent = example.description;
-
-        figure.append(image, caption);
-        card.append(heading, figure, description);
+        figure.append(image);
+        card.append(figure);
         imageGallery.appendChild(card);
       });
     }
@@ -258,11 +243,19 @@
       caseSection.className = 'section';
       caseSection.innerHTML = `
         <div class="container">
-          <p class="badge">${badgeText}</p>
-          <h2>${headingText}</h2>
           <div class="case-studies-grid">${cardHtml}</div>
         </div>
       `;
+      caseSection.querySelectorAll('.case-study-card').forEach((card) => {
+        const photos = card.querySelector('.blog-photos');
+        if (!photos) {
+          card.remove();
+          return;
+        }
+
+        photos.querySelectorAll('figcaption').forEach((caption) => caption.remove());
+        card.replaceChildren(photos);
+      });
       document.body.insertBefore(caseSection, footer);
     };
 
