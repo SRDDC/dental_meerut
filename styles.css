@@ -341,7 +341,7 @@ img {
 .nested-dropdown {
   list-style: none;
   position: absolute;
-  top: -5.5rem;
+  top: 0;
   left: calc(100% + 0.2rem);
   right: auto;
   min-width: 210px;
@@ -354,7 +354,9 @@ img {
   margin: 0;
   padding: 0.45rem;
   display: none;
-  overflow: hidden;
+  max-height: min(70vh, 32rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .nested-dropdown li a {
@@ -2390,6 +2392,54 @@ img {
 
 .hidden {
   display: none;
+}
+
+.service-image-gallery-section[hidden] {
+  display: none;
+}
+
+.service-image-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.treatment-image-card {
+  min-width: 0;
+  padding: 1rem;
+}
+
+.treatment-image-card h3 {
+  margin-top: 0;
+}
+
+.treatment-image-card figure {
+  margin: 0 0 1rem;
+}
+
+.treatment-image-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.treatment-image-card figcaption {
+  margin-top: 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.88rem;
+}
+
+.treatment-image-description {
+  margin-bottom: 0;
+}
+
+.service-image-disclaimer {
+  margin: 1rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
 }
 
 .doctor h3,

@@ -629,6 +629,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const viewportWidth = window.innerWidth;
       const overflowRight = parentRect.right + submenuWidth > viewportWidth - 16;
       const overflowLeft = parentRect.left - submenuWidth < 16;
+      const submenuHeight = nestedDropdown.getBoundingClientRect().height;
+      const topLimit = 16 - parentRect.top;
+      const bottomLimit = window.innerHeight - 16 - parentRect.top - submenuHeight;
+      nestedDropdown.style.top = `${Math.max(topLimit, Math.min(0, bottomLimit))}px`;
 
       if (overflowRight && !overflowLeft) {
         nestedDropdown.style.left = 'auto';
@@ -668,6 +672,12 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
       })
       .join('');
+
+    dropdownMenu.querySelectorAll('.has-submenu').forEach((menuItem) => {
+      menuItem.addEventListener('mouseenter', () => {
+        window.requestAnimationFrame(positionNestedDropdowns);
+      });
+    });
 
     serviceLink.addEventListener('click', (event) => {
       const isMobileMenu = window.matchMedia('(max-width: 760px)').matches;
